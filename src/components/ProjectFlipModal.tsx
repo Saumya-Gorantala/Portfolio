@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { X, ExternalLink, Github, Figma } from 'lucide-react';
+import type { Project } from '../lib/projects';
 
 /** Hover-preview button that portals the thumbnail above everything */
 function HoverPreviewButton({
@@ -88,26 +89,11 @@ function HoverPreviewButton({
   );
 }
 
-interface ProjectLink {
-  label: string;
-  url: string;
-  icon?: 'external' | 'github' | 'figma';
-}
-
 interface ProjectFlipModalProps {
   isOpen: boolean;
   onClose: () => void;
   originRect?: DOMRect | null;
-  project: {
-    title: string;
-    shortDescription: string;
-    fullDescription: string;
-    detailedDescription: string;
-    tags: string[];
-    image: string;
-    link?: string;
-    links: ProjectLink[];
-  };
+  project: Project;
 }
 
 const ProjectFlipModal: React.FC<ProjectFlipModalProps> = ({
@@ -121,6 +107,8 @@ const ProjectFlipModal: React.FC<ProjectFlipModalProps> = ({
   const modalRef = useRef<HTMLDivElement>(null);
   const lastFocusedRef = useRef<HTMLElement | null>(null);
   const reduceMotion = useReducedMotion();
+  const closeTimer = useRef<ReturnType<typeof setTimeout>>();
+  const closeFromKeyboard = useRef<() => void>();
 
   // Reset and auto-flip after expansion settles
   useEffect(() => {
@@ -138,12 +126,13 @@ const ProjectFlipModal: React.FC<ProjectFlipModalProps> = ({
     if (!isOpen) return;
 
     lastFocusedRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
-        handleClose();
+        closeFromKeyboard.current?.();
         return;
       }
 
@@ -174,22 +163,28 @@ const ProjectFlipModal: React.FC<ProjectFlipModalProps> = ({
     }, 20);
 
     return () => {
-      document.body.style.overflow = '';
+      document.body.style.overflow = previousOverflow;
+      clearTimeout(closeTimer.current);
       document.removeEventListener('keydown', onKeyDown);
       window.clearTimeout(focusTimer);
       lastFocusedRef.current?.focus();
     };
   }, [isOpen]);
 
-  const handleClose = () => {
+  const handleClose = useCallback(() => {
+    if (isClosing) return;
     if (isFlipped) {
       setIsClosing(true);
       setIsFlipped(false);
-      setTimeout(() => { setIsClosing(false); onClose(); }, reduceMotion ? 0 : 700);
+      closeTimer.current = setTimeout(onClose, reduceMotion ? 0 : 700);
     } else {
       onClose();
     }
-  };
+  }, [isClosing, isFlipped, onClose, reduceMotion]);
+
+  useEffect(() => {
+    closeFromKeyboard.current = handleClose;
+  }, [handleClose]);
 
   const getIcon = (iconType?: string) => {
     switch (iconType) {
@@ -221,15 +216,15 @@ const ProjectFlipModal: React.FC<ProjectFlipModalProps> = ({
     ? Math.min(originRect.width / targetW, originRect.height / targetH)
     : 0.3;
 
-  const primaryLink = project.links?.[0] ?? {
+  const primaryLink = project.links[0] ?? {
     label: 'View Project',
-    url: project.link ?? '#',
+    url: '#',
     icon: 'external' as const,
   };
 
   // Image helper (shared by both faces)
   const ProjectImage = ({ className = '' }: { className?: string }) =>
-    project.image && project.image !== '/assets/default-project.jpg' ? (
+    project.image ? (
       <img
         src={project.image}
         alt={project.title}
@@ -237,7 +232,7 @@ const ProjectFlipModal: React.FC<ProjectFlipModalProps> = ({
         onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
       />
     ) : (
-      <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-pastel-pink to-pastel-red dark:from-pastel-burgundy dark:to-pastel-burgundy/70">
+      <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-brand-bright to-brand-highlight dark:from-brand dark:to-brand/70">
         <span className="text-9xl font-bold text-white opacity-10">
           {project.title.charAt(0)}
         </span>
@@ -325,21 +320,21 @@ const ProjectFlipModal: React.FC<ProjectFlipModalProps> = ({
 
                     {/* Info strip */}
                     <div className="p-5 bg-white/5 dark:bg-black/20 border-t border-white/10 flex-shrink-0">
-                      <h2 className="text-xl font-bold dark:text-pastel-light-gray text-foreground mb-1">
+                      <h2 className="text-xl font-bold dark:text-cream text-foreground mb-1">
                         {project.title}
                       </h2>
-                      <p className="text-pastel-burgundy dark:text-pastel-pink text-sm font-medium mb-3">
+                      <p className="text-brand dark:text-brand-bright text-sm font-medium mb-3">
                         {project.shortDescription}
                       </p>
                       <div className="flex flex-wrap gap-1.5">
                         {project.tags.slice(0, 5).map((tag, i) => (
                           <span key={i}
-                            className="px-2.5 py-0.5 bg-pastel-pink/20 dark:bg-pastel-burgundy/30 text-foreground/70 dark:text-pastel-light-gray text-xs rounded-full border border-pastel-pink/30 dark:border-pastel-burgundy/40">
+                            className="px-2.5 py-0.5 bg-brand-bright/20 dark:bg-brand/30 text-foreground/70 dark:text-cream text-xs rounded-full border border-brand-bright/30 dark:border-brand/40">
                             {tag}
                           </span>
                         ))}
                         {project.tags.length > 5 && (
-                          <span className="px-2.5 py-0.5 bg-white/10 text-foreground/50 dark:text-pastel-light-gray/50 text-xs rounded-full">
+                          <span className="px-2.5 py-0.5 bg-white/10 text-foreground/50 dark:text-cream/50 text-xs rounded-full">
                             +{project.tags.length - 5} more
                           </span>
                         )}
@@ -363,7 +358,7 @@ const ProjectFlipModal: React.FC<ProjectFlipModalProps> = ({
                         <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
                         <div className="absolute bottom-3 left-4 right-10">
                           <h2 className="text-base font-bold text-white leading-tight">{project.title}</h2>
-                          <p className="text-pastel-pink text-xs font-medium mt-0.5">{project.shortDescription}</p>
+                          <p className="text-brand-bright text-xs font-medium mt-0.5">{project.shortDescription}</p>
                         </div>
                         <motion.button
                           onClick={handleClose}
@@ -378,21 +373,21 @@ const ProjectFlipModal: React.FC<ProjectFlipModalProps> = ({
                       {/* Scrollable content */}
                       <div className="flex-1 overflow-y-auto p-4 space-y-3">
                         <div>
-                          <p className="text-[10px] font-bold uppercase tracking-widest text-foreground/40 dark:text-pastel-light-gray/40 mb-1.5">
+                          <p className="text-[10px] font-bold uppercase tracking-widest text-foreground/40 dark:text-cream/40 mb-1.5">
                             Overview
                           </p>
-                          <p className="text-foreground/80 dark:text-pastel-light-gray/80 leading-relaxed text-xs">
+                          <p className="text-foreground/80 dark:text-cream/80 leading-relaxed text-xs">
                             {project.detailedDescription}
                           </p>
                         </div>
                         <div>
-                          <p className="text-[10px] font-bold uppercase tracking-widest text-foreground/40 dark:text-pastel-light-gray/40 mb-1.5">
+                          <p className="text-[10px] font-bold uppercase tracking-widest text-foreground/40 dark:text-cream/40 mb-1.5">
                             Technologies
                           </p>
                           <div className="flex flex-wrap gap-1">
                             {project.tags.map((tag, i) => (
                               <span key={i}
-                                className="px-2 py-0.5 bg-pastel-pink/20 dark:bg-pastel-burgundy/30 text-foreground/70 dark:text-pastel-light-gray text-[10px] rounded-full border border-pastel-pink/30 dark:border-pastel-burgundy/40">
+                                className="px-2 py-0.5 bg-brand-bright/20 dark:bg-brand/30 text-foreground/70 dark:text-cream text-[10px] rounded-full border border-brand-bright/30 dark:border-brand/40">
                                 {tag}
                               </span>
                             ))}
@@ -405,11 +400,11 @@ const ProjectFlipModal: React.FC<ProjectFlipModalProps> = ({
                         <HoverPreviewButton
                           href={primaryLink.url}
                           icon={primaryLink.icon}
-                          label="View Project"
+                          label={primaryLink.label}
                           previewWidth={220}
                           previewHeight={124}
                           getIcon={getIcon}
-                          className="w-full px-4 py-2.5 bg-gradient-to-r from-pastel-pink to-pastel-red dark:from-pastel-burgundy dark:to-pastel-burgundy/80 hover:opacity-90 text-white rounded-xl font-semibold flex items-center justify-center gap-2 transition-opacity text-sm"
+                          className="w-full px-4 py-2.5 bg-gradient-to-r from-brand-bright to-brand-highlight dark:from-brand dark:to-brand/80 hover:opacity-90 text-white rounded-xl font-semibold flex items-center justify-center gap-2 transition-opacity text-sm"
                         />
                       </div>
                     </div>
@@ -429,13 +424,13 @@ const ProjectFlipModal: React.FC<ProjectFlipModalProps> = ({
                         {/* Tags */}
                         <div className="p-4 overflow-y-auto flex-1 bg-white/3 dark:bg-black/10">
                           <p className="text-xs font-bold uppercase tracking-widest
-                            text-foreground/40 dark:text-pastel-light-gray/40 mb-2.5">
+                            text-foreground/40 dark:text-cream/40 mb-2.5">
                             Technologies
                           </p>
                           <div className="flex flex-wrap gap-1.5">
                             {project.tags.map((tag, i) => (
                               <span key={i}
-                                className="px-2 py-0.5 bg-pastel-pink/20 dark:bg-pastel-burgundy/30 text-foreground/70 dark:text-pastel-light-gray text-xs rounded-full border border-pastel-pink/30 dark:border-pastel-burgundy/40">
+                                className="px-2 py-0.5 bg-brand-bright/20 dark:bg-brand/30 text-foreground/70 dark:text-cream text-xs rounded-full border border-brand-bright/30 dark:border-brand/40">
                                 {tag}
                               </span>
                             ))}
@@ -446,17 +441,17 @@ const ProjectFlipModal: React.FC<ProjectFlipModalProps> = ({
                       {/* Right: details + buttons */}
                       <div className="flex flex-col p-7 overflow-y-auto flex-1">
                         <div className="flex-1">
-                          <h2 className="text-2xl font-bold mb-1 dark:text-pastel-light-gray text-foreground">
+                          <h2 className="text-2xl font-bold mb-1 dark:text-cream text-foreground">
                             {project.title}
                           </h2>
-                          <p className="text-pastel-burgundy dark:text-pastel-pink font-semibold mb-5">
+                          <p className="text-brand dark:text-brand-bright font-semibold mb-5">
                             {project.shortDescription}
                           </p>
                           <h3 className="text-xs font-bold uppercase tracking-widest
-                            text-foreground/40 dark:text-pastel-light-gray/40 mb-2">
+                            text-foreground/40 dark:text-cream/40 mb-2">
                             Project Overview
                           </h3>
-                          <p className="text-foreground/80 dark:text-pastel-light-gray/80
+                          <p className="text-foreground/80 dark:text-cream/80
                             leading-relaxed text-sm">
                             {project.detailedDescription}
                           </p>
@@ -481,11 +476,11 @@ const ProjectFlipModal: React.FC<ProjectFlipModalProps> = ({
                           <HoverPreviewButton
                             href={primaryLink.url}
                             icon={primaryLink.icon}
-                            label="View Project"
+                            label={primaryLink.label}
                             previewWidth={260}
                             previewHeight={146}
                             getIcon={getIcon}
-                            className="w-full px-6 py-3 bg-gradient-to-r from-pastel-pink to-pastel-red dark:from-pastel-burgundy dark:to-pastel-burgundy/80 hover:opacity-90 text-white rounded-xl font-semibold flex items-center justify-center gap-2 transition-opacity"
+                            className="w-full px-6 py-3 bg-gradient-to-r from-brand-bright to-brand-highlight dark:from-brand dark:to-brand/80 hover:opacity-90 text-white rounded-xl font-semibold flex items-center justify-center gap-2 transition-opacity"
                           />
                         </div>
                       </div>

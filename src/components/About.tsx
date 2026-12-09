@@ -1,6 +1,5 @@
 import React from 'react';
-import { BarChart3, Code2, Lightbulb, PenTool } from 'lucide-react';
-import Tilt from 'react-parallax-tilt';
+import { BarChart3, BrainCircuit, Code2, PenTool } from 'lucide-react';
 import { FadeIn, SlideIn } from './animations';
 
 const About: React.FC = () => {
@@ -21,14 +20,14 @@ const About: React.FC = () => {
       icon: PenTool,
     },
     {
-      title: 'Problem Solving',
-      description: 'Curious mind who loves solving real-world problems.',
-      icon: Lightbulb,
+      title: 'AI Engineering',
+      description: 'Building AI agents and LLM-powered workflows for enterprise automation.',
+      icon: BrainCircuit,
     },
   ];
 
   return (
-    <section id="about-section" className="relative overflow-hidden section-padding section-surface">
+    <section id="about-section" className="relative overflow-hidden section-padding section-background">
       <div className="container-custom relative z-10">
         <div className="about-layout">
           <SlideIn direction="left">
@@ -41,14 +40,14 @@ const About: React.FC = () => {
                   </h2>
                   <span className="section-header-line" />
                   <p className="about-copy mt-6 text-cream-muted">
-                    I&apos;m passionate about the intersection of data, design, and technology. With a background in Computer Science and hands-on experience in data analytics, full-stack development, and UX design, I love turning ideas into impactful solutions.
+                    I work at the intersection of AI engineering, data, and design. I build AI agents, LLM-powered workflows, and data-driven applications that simplify complex tasks. I draw on data analytics, full-stack development, and UX design to make those tools easy to use.
                   </p>
                 </div>
                 <a
                   href="https://www.linkedin.com/in/saumya-gorantala/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-auto inline-flex items-center gap-2 pt-6 text-[15px] font-semibold text-[#C51F46] transition-colors hover:text-[#E14A64]"
+                  className="mt-auto inline-flex items-center gap-2 pt-6 text-[15px] font-semibold text-brand-bright transition-colors hover:text-[#E14A64]"
                 >
                   Read more about me <span aria-hidden="true">→</span>
                 </a>
@@ -59,25 +58,15 @@ const About: React.FC = () => {
           <div className="relative grid grid-cols-1 gap-4 sm:grid-cols-2 xl:contents">
             {capabilityCards.map((card) => {
               const Icon = card.icon;
-              const displayTitle = card.title === 'Problem Solving' ? 'Problem Solver' : card.title;
               return (
                 <SlideIn direction="right" key={card.title}>
-                  <Tilt
-                    tiltMaxAngleX={4}
-                    tiltMaxAngleY={4}
-                    scale={1.01}
-                    transitionSpeed={500}
-                    glareEnable={false}
-                    className="h-full"
-                  >
-                    <article className="glass-card interactive-card about-card h-full">
-                      <div className="about-card-icon flex items-center justify-center border border-[rgba(197,31,70,0.3)] bg-[rgba(128,0,32,0.1)] text-[#E14A64]">
-                        <Icon size={32} />
-                      </div>
-                      <h3 className="about-card-title">{displayTitle}</h3>
-                      <p className="about-card-description">{card.description}</p>
-                    </article>
-                  </Tilt>
+                  <article className="glass-card about-card h-full">
+                    <div className="about-card-icon flex items-center justify-center border border-[rgba(197,31,70,0.3)] bg-[rgba(128,0,32,0.1)] text-[#E14A64]">
+                      <Icon size={32} />
+                    </div>
+                    <h3 className="about-card-title">{card.title}</h3>
+                    <p className="about-card-description">{card.description}</p>
+                  </article>
                 </SlideIn>
               );
             })}

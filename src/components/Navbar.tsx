@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowUpRight, Menu, X } from 'lucide-react';
+import { Download, Menu, X } from 'lucide-react';
 import { scrollToSection } from '../lib/scrollToSection';
+import { RESUME_FILENAME, RESUME_PDF_URL } from '../lib/resume';
 import sgLogo from '../assets/sg_logo.png';
 
 const HERO_ID = 'about';
@@ -25,6 +26,7 @@ const Navbar: React.FC = () => {
   const [navReady, setNavReady] = useState(false);
   const navItemsRef = useRef<Record<string, HTMLAnchorElement | null>>({});
   const navContainerRef = useRef<HTMLUListElement>(null);
+  const mobileMenuButton = useRef<HTMLButtonElement>(null);
   const visibleSectionsRef = useRef(new Set<string>([HERO_ID]));
   const isHeroActive = activeSection === HERO_ID;
 
@@ -77,12 +79,26 @@ const Navbar: React.FC = () => {
       });
     };
 
-    if (navReady) requestAnimationFrame(calculateHighlightPosition);
+    const frame = navReady ? requestAnimationFrame(calculateHighlightPosition) : undefined;
     window.addEventListener('resize', calculateHighlightPosition);
-    return () => window.removeEventListener('resize', calculateHighlightPosition);
+    return () => {
+      if (frame !== undefined) cancelAnimationFrame(frame);
+      window.removeEventListener('resize', calculateHighlightPosition);
+    };
   }, [activeSection, navReady]);
 
-  const toggleMobileMenu = () => setMobileMenuOpen(!mobileMenuOpen);
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || !mobileMenuButton.current?.offsetWidth) return;
+      setMobileMenuOpen(false);
+      mobileMenuButton.current.focus();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileMenuOpen]);
+
+  const toggleMobileMenu = () => setMobileMenuOpen((open) => !open);
   const closeMobileMenu = () => setMobileMenuOpen(false);
 
   const handleSectionClick = (event: React.MouseEvent<HTMLAnchorElement>, id: string) => {
@@ -95,14 +111,14 @@ const Navbar: React.FC = () => {
     <>
       <motion.header
         id="site-nav"
-        className="fixed left-1/2 top-6 z-50 w-[94%] max-w-6xl -translate-x-1/2 md:top-7"
+        className="fixed left-1/2 top-6 z-50 w-[96%] max-w-[1240px] -translate-x-1/2 md:top-7"
         initial={{ y: -100, x: '-50%', opacity: 0 }}
         animate={{ y: 0, x: '-50%', opacity: 1 }}
         transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
         onAnimationComplete={() => setNavReady(true)}
       >
         <nav
-          className={`relative flex items-center justify-between rounded-full border px-4 py-2.5 transition-all duration-300 md:px-6 ${
+          className={`relative flex items-center justify-between gap-4 rounded-full border px-4 py-2.5 transition-all duration-300 md:px-6 xl:gap-10 xl:px-8 ${
             isScrolled
               ? 'border-white/[0.12] bg-[#0d0e13]/78 shadow-soft backdrop-blur-xl'
               : 'border-white/[0.08] bg-[#0d0e13]/35 backdrop-blur-md'
@@ -111,7 +127,7 @@ const Navbar: React.FC = () => {
           <a
             href="#about"
             onClick={(event) => handleSectionClick(event, 'about')}
-            className="z-20 ml-1 flex items-center group"
+            className="group z-20 ml-1 flex shrink-0 items-center"
             aria-current={isHeroActive ? 'page' : undefined}
             aria-label="Back to introduction"
           >
@@ -132,7 +148,7 @@ const Navbar: React.FC = () => {
 
           <ul
             ref={navContainerRef}
-            className="relative hidden items-center gap-1 rounded-full bg-[#15161D]/70 px-1 py-1 md:flex"
+            className="relative hidden items-center gap-1 rounded-full bg-[#15161D]/70 px-1 py-1 lg:flex xl:gap-2"
           >
             {NAV_ITEMS.map((item) => (
               <li key={item.id} className="relative">
@@ -142,7 +158,7 @@ const Navbar: React.FC = () => {
                   }}
                   href={item.href}
                   onClick={(event) => handleSectionClick(event, item.id)}
-                  className={`relative z-10 block rounded-full px-3 py-1.5 text-[11px] font-medium tracking-[0.14em] transition-colors duration-300 lg:px-4 lg:text-[12px] ${
+                  className={`relative z-10 block whitespace-nowrap rounded-full px-2 py-1.5 text-[11px] font-medium tracking-[0.1em] transition-colors duration-300 xl:px-4 xl:text-[12px] xl:tracking-[0.14em] ${
                     activeSection === item.id
                       ? 'text-cream'
                       : 'text-cream-muted hover:text-cream'
@@ -162,17 +178,20 @@ const Navbar: React.FC = () => {
             )}
           </ul>
 
-          <div className="z-20 mr-1 flex items-center gap-2">
+          <div className="z-20 mr-1 flex shrink-0 items-center gap-2">
             <a
-              href="#contact"
-              onClick={(event) => handleSectionClick(event, 'contact')}
-              className="hidden items-center gap-1 rounded-full border border-white/[0.16] bg-white/[0.03] px-4 py-2 text-[12px] font-medium tracking-[0.1em] text-cream transition-colors hover:border-[rgba(197,31,70,0.4)] hover:bg-[rgba(197,31,70,0.1)] md:inline-flex"
+              href={RESUME_PDF_URL}
+              download={RESUME_FILENAME}
+              className="hidden items-center gap-2 whitespace-nowrap rounded-full border border-brand-bright/60 bg-brand px-4 py-2 text-[12px] font-semibold text-white transition-colors hover:bg-[#9e153a] lg:inline-flex xl:px-5"
             >
-              Let&apos;s Connect
-              <ArrowUpRight size={14} />
+              Download Resume
+              <Download size={14} aria-hidden="true" />
             </a>
             <button
-              className="rounded-full p-2 text-cream-muted transition-colors hover:bg-white/5 hover:text-cream md:hidden"
+              className="rounded-full p-2 text-cream-muted transition-colors hover:bg-white/5 hover:text-cream lg:hidden"
+              ref={mobileMenuButton}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-navigation"
               onClick={toggleMobileMenu}
               aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
             >
@@ -190,17 +209,18 @@ const Navbar: React.FC = () => {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 z-30 md:hidden"
+              className="fixed inset-0 z-30 lg:hidden"
               onClick={closeMobileMenu}
               aria-hidden="true"
             />
             <motion.div
               key="mobile-menu"
+              id="mobile-navigation"
               initial={{ opacity: 0, y: -12, scale: 0.97 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -12, scale: 0.97 }}
               transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-              className="fixed left-0 right-0 top-28 z-40 px-5 md:hidden"
+              className="fixed left-0 right-0 top-28 z-40 px-5 lg:hidden"
             >
               <div className="rounded-3xl border border-white/[0.08] bg-[#111218]/95 p-3 shadow-soft backdrop-blur-xl">
                 <ul className="flex flex-col gap-1">
@@ -231,12 +251,13 @@ const Navbar: React.FC = () => {
                   ))}
                 </ul>
                 <a
-                  href="#contact"
-                  onClick={(event) => handleSectionClick(event, 'contact')}
-                  className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-white/[0.12] bg-white/[0.03] px-4 py-2.5 text-sm font-medium text-cream"
+                  href={RESUME_PDF_URL}
+                  download={RESUME_FILENAME}
+                  onClick={closeMobileMenu}
+                  className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-brand-bright/60 bg-brand px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#9e153a]"
                 >
-                  Let&apos;s Connect
-                  <ArrowUpRight size={14} />
+                  Download Resume
+                  <Download size={14} aria-hidden="true" />
                 </a>
               </div>
             </motion.div>

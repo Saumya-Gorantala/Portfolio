@@ -1,9 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
+import sgLogo from '../assets/sg_logo.png';
 
 interface LoadingScreenProps {
   onLoadingComplete: () => void;
 }
+
+const messages = [
+  "Preparing Saumya's portfolio...",
+  "Loading projects...",
+  "Almost ready...",
+];
 
 const LoadingScreen: React.FC<LoadingScreenProps> = ({ onLoadingComplete }) => {
   const logoRef = useRef<HTMLDivElement>(null);
@@ -13,17 +20,15 @@ const LoadingScreen: React.FC<LoadingScreenProps> = ({ onLoadingComplete }) => {
   const [msgIndex, setMsgIndex] = useState(0);
   const [msgVisible, setMsgVisible] = useState(true);
 
-  const messages = [
-    "Preparing Saumya's portfolio...",
-    "Loading projects...",
-    "Almost ready...",
-  ];
-
   useEffect(() => {
+    let messageTimeout: ReturnType<typeof setTimeout>;
+    let fadeOut: gsap.core.Tween | undefined;
+    const logoTimeline = gsap.timeline({ repeat: -1 });
+
     // Rotate messages with fade
     const msgInterval = setInterval(() => {
       setMsgVisible(false);
-      setTimeout(() => {
+      messageTimeout = setTimeout(() => {
         setMsgIndex(prev => (prev + 1) % messages.length);
         setMsgVisible(true);
       }, 300);
@@ -39,9 +44,7 @@ const LoadingScreen: React.FC<LoadingScreenProps> = ({ onLoadingComplete }) => {
 
     // Animate logo with GSAP
     if (logoRef.current) {
-      const timeline = gsap.timeline({ repeat: -1 });
-      
-      timeline
+      logoTimeline
         .fromTo(
           logoRef.current,
           { scale: 0.5, opacity: 0, rotationZ: -180 },
@@ -69,7 +72,7 @@ const LoadingScreen: React.FC<LoadingScreenProps> = ({ onLoadingComplete }) => {
       setProgress(100);
       
       if (containerRef.current) {
-        gsap.to(containerRef.current, {
+        fadeOut = gsap.to(containerRef.current, {
           opacity: 0,
           duration: 0.6,
           ease: 'power2.inOut',
@@ -85,6 +88,9 @@ const LoadingScreen: React.FC<LoadingScreenProps> = ({ onLoadingComplete }) => {
       clearInterval(msgInterval);
       clearInterval(progressInterval);
       clearTimeout(loadingTimeout);
+      clearTimeout(messageTimeout);
+      logoTimeline.kill();
+      fadeOut?.kill();
     };
   }, [onLoadingComplete]);
 
@@ -113,7 +119,7 @@ const LoadingScreen: React.FC<LoadingScreenProps> = ({ onLoadingComplete }) => {
             style={{ background: '#111218', border: '1px solid rgba(255,255,255,0.08)' }}
           >
             <img
-              src="https://raw.githubusercontent.com/Saumya-Gorantala/Portfolio/main/Images/sg_logo.png"
+              src={sgLogo}
               alt="Saumya Gorantala Logo"
               className="w-full h-full object-contain filter drop-shadow-lg"
             />

@@ -59,7 +59,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                     scrollToSection('about');
                   }}
                   aria-label="Back to top"
-                  className="ml-1 inline-flex h-7 w-7 items-center justify-center rounded-full border border-[rgba(197,31,70,0.45)] bg-[#0d0e13]/70 text-[#C51F46] transition-all hover:bg-[#800020] hover:text-white"
+                  className="ml-1 inline-flex h-7 w-7 items-center justify-center rounded-full border border-[rgba(197,31,70,0.45)] bg-[#0d0e13]/70 text-brand-bright transition-all hover:bg-[#800020] hover:text-white"
                 >
                   <ArrowUp size={13} />
                 </a>

@@ -36,7 +36,7 @@ const Hero: React.FC = () => {
   ];
 
   return (
-    <section id="about" className="relative flex min-h-svh items-center overflow-hidden section-canvas pb-10 pt-28 md:pb-12 md:pt-32">
+    <section id="about" className="relative flex min-h-svh items-center overflow-hidden section-background pb-10 pt-28 md:pb-12 md:pt-32">
       <div className="pointer-events-none absolute inset-0 z-[1]" aria-hidden="true">
         {whiteStars.map((star, idx) => (
           <span
@@ -100,14 +100,14 @@ const Hero: React.FC = () => {
             transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
             className="order-1 z-10 flex flex-col items-start text-left lg:col-span-6"
           >
-            <p className="label-caps mb-5">DATA. DESIGN. TECHNOLOGY.</p>
+            <p className="label-caps mb-5">AI ENGINEERING. DATA. DESIGN.</p>
             <h1 className="heading-display mb-6 text-[48px] font-medium leading-[0.95] sm:text-[56px] md:text-[62px] lg:text-[78px]">
               <span className="block">Saumya</span>
               <span className="block">Gorantala</span>
             </h1>
 
             <p className="mb-9 max-w-[500px] text-[16px] leading-relaxed text-cream-muted md:text-[17px]">
-              I build data-driven solutions and intuitive digital experiences that solve real problems and create meaningful impact.
+              I build AI agents, data-driven applications, and intuitive digital experiences that help teams automate workflows and make better decisions.
             </p>
 
             <motion.div

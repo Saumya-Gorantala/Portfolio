@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { Code2, Database, Wrench } from 'lucide-react';
+import { BrainCircuit, Code2, Database, Wrench } from 'lucide-react';
 import { FadeIn, SlideIn } from './animations';
 import LogoLoop, { type LogoItem } from './LogoLoop';
 import { skillIconMap } from './skillIconMap';
@@ -14,12 +14,21 @@ type SkillCategory = {
 
 const categories: SkillCategory[] = [
   {
+    title: 'AI & Automation',
+    icon: <BrainCircuit size={20} />,
+    direction: 'left',
+    speed: 44,
+    items: ['LLM APIs', 'Agentic AI Workflows', 'Prompt Engineering', 'OpenAI Codex', 'Claude', 'Cursor'],
+  },
+  {
     title: 'Development',
     icon: <Code2 size={20} />,
     direction: 'left',
     speed: 52,
     items: [
       'Python',
+      'FastAPI',
+      'Pydantic',
       'Java',
       'SQL',
       'HTML',
@@ -39,6 +48,7 @@ const categories: SkillCategory[] = [
     speed: 44,
     items: [
       'Oracle ERP Cloud',
+      'PostgreSQL',
       'File-Based Data Import (FBDI)',
       'BI Reporting Tools',
       'Tableau',
@@ -51,7 +61,7 @@ const categories: SkillCategory[] = [
     icon: <Wrench size={20} />,
     direction: 'left',
     speed: 48,
-    items: ['Figma', 'Adobe XD', 'Canva', 'Google Stitch', 'Git', 'Docker', 'Kubernetes'],
+    items: ['Figma', 'Adobe XD', 'Canva', 'Google Stitch', 'Git', 'Docker', 'Kubernetes', 'Pytest'],
   },
 ];
 
@@ -87,7 +97,7 @@ const Skills: React.FC = () => {
   }
 
   return (
-    <section id="skills" className="relative overflow-hidden section-padding section-canvas">
+    <section id="skills" className="relative overflow-hidden section-padding section-background">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(128,0,32,0.07),transparent_55%)]" />
       <div className="relative z-10 container-custom">
         <div className="mb-10 max-w-2xl">
@@ -103,7 +113,7 @@ const Skills: React.FC = () => {
             {categoryLogos.map((category) => (
               <div key={category.title}>
                 <div className="mb-4 flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full border border-[rgba(197,31,70,0.32)] bg-[rgba(128,0,32,0.12)] text-[#C51F46]">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full border border-[rgba(197,31,70,0.32)] bg-[rgba(128,0,32,0.12)] text-brand-bright">
                     {category.icon}
                   </div>
                   <p className="label-caps">{category.title}</p>

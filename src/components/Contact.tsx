@@ -5,7 +5,7 @@ import SectionTitle from './SectionTitle';
 
 const Contact: React.FC = () => {
   return (
-    <section id="contact" className="relative overflow-hidden section-padding section-canvas">
+    <section id="contact" className="relative overflow-hidden section-padding section-background">
       <div className="container-custom relative z-10">
         <SectionTitle title="Let's Work Together" subtitle="06 / CONTACT" alignment="left" />
         <FadeIn>

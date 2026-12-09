@@ -35,15 +35,6 @@
 
     --radius: 0.875rem;
 
-    --sidebar-background: 230 19% 6%;
-    --sidebar-foreground: 26 30% 96%;
-    --sidebar-primary: 345 100% 25%;
-    --sidebar-primary-foreground: 26 30% 96%;
-    --sidebar-accent: 233 16% 10%;
-    --sidebar-accent-foreground: 26 30% 96%;
-    --sidebar-border: 228 10% 16%;
-    --sidebar-ring: 346 73% 45%;
-
     --canvas: #08090d;
     --surface: #0d0e13;
     --elevated: #15161d;
@@ -106,16 +97,6 @@
   50% { opacity: 0.55; transform: scale(1) rotate(12deg); }
 }
 
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(18px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes skillsScroll {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
-
 @layer components {
   .container-custom {
     @apply mx-auto w-full px-6 md:px-8;
@@ -126,12 +107,13 @@
     @apply py-[36px] md:py-[48px] lg:py-[58px];
   }
 
-  .section-canvas {
-    background-color: rgba(8, 9, 13, 0.42);
+  .section-background {
+    background-color: rgb(8 9 13 / 75%);
   }
 
-  .section-surface {
-    background-color: rgba(13, 14, 19, 0.66);
+  /* Translucent tints keep the ambient glow and stars visible. */
+  .section-background:nth-of-type(even) {
+    background-color: rgb(13 11 16 / 75%);
   }
 
   .label-caps {
@@ -157,31 +139,12 @@
     box-shadow: 0 10px 32px rgba(0, 0, 0, 0.22);
     color: var(--cream);
     transition:
-      transform 280ms ease,
-      border-color 280ms ease,
-      box-shadow 280ms ease,
-      background 280ms ease;
+      transform 200ms ease, box-shadow 200ms ease, border-color 280ms ease, background 280ms ease;
   }
 
   .glass-card:hover {
     background: rgba(17, 18, 24, 0.46);
     border-color: var(--hairline-burgundy);
-  }
-
-  .hover-card {
-    transition: transform 200ms ease, box-shadow 200ms ease;
-  }
-
-  .hover-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 14px 36px rgba(128, 0, 32, 0.18);
-  }
-
-  .interactive-card {
-    transition: transform 200ms ease, box-shadow 200ms ease;
-  }
-
-  .interactive-card:hover {
     transform: translateY(-4px);
     box-shadow: 0 14px 36px rgba(128, 0, 32, 0.18);
   }
@@ -233,42 +196,6 @@
     box-shadow: 0 8px 24px rgba(128, 0, 32, 0.2);
   }
 
-  .chip {
-    @apply inline-flex items-center rounded-full text-xs font-medium;
-    padding: 0.28rem 0.75rem;
-    background: rgba(197, 31, 70, 0.12);
-    color: #f1c5ce;
-    border: 1px solid var(--hairline-burgundy);
-  }
-
-  .field-input {
-    @apply w-full px-4 py-2.5 outline-none;
-    background: var(--elevated);
-    border: 1px solid var(--hairline);
-    border-radius: 12px;
-    color: var(--cream);
-    font-size: 0.95rem;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
-  }
-
-  .field-input::placeholder {
-    color: var(--cream-dim);
-  }
-
-  .field-input:focus {
-    border-color: var(--hairline-burgundy);
-    box-shadow: 0 0 0 3px rgba(197, 31, 70, 0.12);
-  }
-
-  .nav-link {
-    @apply relative px-2 py-1 transition-colors duration-200;
-    color: var(--cream-muted);
-  }
-
-  .nav-link:hover {
-    color: var(--cream);
-  }
-
   .footer-social-link {
     @apply flex h-10 w-10 items-center justify-center rounded-full;
     background: rgba(255, 255, 255, 0.04);
@@ -283,76 +210,9 @@
     border-color: var(--hairline-burgundy);
   }
 
-  .burgundy-glow {
-    background: radial-gradient(circle, rgba(128, 0, 32, 0.28) 0%, transparent 70%);
-  }
-
-  .project-card-overlay {
-    @apply absolute inset-0 flex flex-col justify-end rounded-lg p-6 text-white opacity-0 transition-opacity duration-300;
-    background: linear-gradient(to top, rgba(8, 9, 13, 0.85), rgba(128, 0, 32, 0.28));
-  }
-
   .section-header-line {
     @apply mt-3 block h-[2px] w-8;
     background: #C51F46;
-  }
-
-  .skills-strip {
-    @apply flex overflow-hidden rounded-2xl border;
-    border-color: rgba(255, 255, 255, 0.08);
-    background: rgba(17, 18, 24, 0.34);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-  }
-
-  .skills-strip-left {
-    @apply flex shrink-0 flex-col justify-center px-6 py-6 md:px-8;
-    width: min(300px, 34vw);
-    border-right: 1px solid rgba(255, 255, 255, 0.08);
-  }
-
-  .skills-strip-right {
-    @apply min-w-0 flex-1 overflow-x-auto overflow-y-hidden;
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
-
-  .skills-strip-right::-webkit-scrollbar {
-    display: none;
-  }
-
-  .skills-track {
-    @apply flex w-max;
-    animation: skillsScroll 38s linear infinite;
-  }
-
-  .skills-track:hover {
-    animation-play-state: paused;
-  }
-
-  .skills-item {
-    @apply flex min-h-[170px] min-w-[132px] flex-col items-center justify-center gap-3 px-5 py-4 text-center;
-    border-right: 1px solid rgba(255, 255, 255, 0.06);
-  }
-
-  .skills-icon {
-    @apply h-8 w-8;
-    transition: transform 250ms ease, filter 250ms ease, opacity 250ms ease;
-  }
-
-  .skills-name {
-    @apply text-xs font-medium;
-    color: #AAA5A6;
-    transition: color 250ms ease;
-  }
-
-  .skills-item:hover .skills-icon {
-    transform: translateY(-3px) scale(1.08);
-    filter: drop-shadow(0 0 8px rgba(197, 31, 70, 0.35));
-  }
-
-  .skills-item:hover .skills-name {
-    color: #F7F3F0;
   }
 
   .about-layout {
@@ -442,13 +302,7 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .skills-track {
-    animation: none;
-  }
-}
-
-@media (min-width: 1280px) {
+@media (min-width: theme(screens.xl)) {
   .about-layout {
     grid-template-columns: minmax(320px, 1.45fr) repeat(4, minmax(0, 1fr));
     align-items: stretch;
